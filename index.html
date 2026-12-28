@@ -425,14 +425,24 @@
   }
   .catalog-bar-inner { max-width: 1340px; margin: 0 auto; display: flex; flex-direction: column; gap: 9px; }
   .c-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .c-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .ctrl-group { display: inline-flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+  .x-chip {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 16px; height: 16px; margin-left: 6px; border-radius: 50%;
+    background: rgba(255, 255, 255, 0.22); color: #ffffff;
+    font-size: 13px; line-height: 1; font-weight: 700; vertical-align: middle;
+  }
+  .c-label { font-size: 12px; color: var(--muted); font-weight: 500; white-space: nowrap; }
+  #isoBtn.on { background: var(--blue); border-color: var(--blue-dark); color: #ffffff; }
+  #isoBtn.on:hover { background: var(--blue-dark); border-color: var(--navy); }
+  #isoBtn, #fams button, .picker-fams button { display: inline-flex; align-items: center; justify-content: center; }
   .seg { display: inline-flex; }
   .seg button { border-radius: 0; margin-left: -1px; padding: 6px 12px; font-size: 12.5px; }
   .seg button:first-child { border-radius: 7px 0 0 7px; margin-left: 0; }
   .seg button:last-child { border-radius: 0 7px 7px 0; }
   input[type=search] {
     background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
-    padding: 7px 12px; width: 230px; font-size: 13px;
+    padding: 7px 12px; width: 200px; font-size: 13px;
   }
   input[type=search]:focus { outline: none; border-color: var(--blue); background: #fff; }
   #fams button { padding: 5px 11px; font-size: 12px; border-radius: 999px; }
@@ -472,7 +482,9 @@
     font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
     padding: 3px 8px; border-radius: 999px; background: var(--navy); color: var(--green);
   }
-  .empty { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 64px 16px; }
+  .empty { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 64px 16px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .empty p { margin: 0; font-size: 15px; color: var(--navy); max-width: 520px; }
+  .empty .cta-row { justify-content: center; }
 
   /* Tournament View */
   .t-header { background: #ffffff; border-bottom: 1px solid var(--line); padding: 12px 24px; }
@@ -760,7 +772,7 @@
       <div class="concept-steps">
         <div class="cstep">
           <div class="cstep-num">1</div>
-          <div><b>Shortlist Top 1&ndash;3 Finishes</b><span>Shoppers run the quick tournament or pick swatches in the studio room first.</span></div>
+          <div><b>Favorite Top 1&ndash;3 Finishes</b><span>Shoppers run the quick tournament or pick swatches in the studio room first.</span></div>
         </div>
         <div class="cstep">
           <div class="cstep-num">2</div>
@@ -782,16 +794,20 @@
       <div class="c-row">
         <input id="search" type="search" placeholder="Search finish name or code&hellip;">
         <button id="isoBtn"></button>
-        <button id="copyBtn">Copy Shortlist (Markdown)</button>
-        <button id="clearBtn">Clear Shortlist</button>
+        <button id="copyBtn">Copy Favorites (Markdown)</button>
+        <button id="clearBtn">Clear Favorites</button>
         <span style="flex:1"></span>
-        <span class="c-label">Image</span>
-        <span class="seg" id="viewSeg">
-          <button data-v="room">In-Room</button><button data-v="chair">Studio Chair</button><button data-v="swatch">Swatch</button>
+        <span class="ctrl-group">
+          <span class="c-label">Image</span>
+          <span class="seg" id="viewSeg">
+            <button data-v="room">In-Room</button><button data-v="chair">Studio Chair</button><button data-v="swatch">Swatch</button>
+          </span>
         </span>
-        <span class="c-label density-ctrl" style="margin-left:6px">Size</span>
-        <span class="seg density-ctrl" id="denSeg">
-          <button data-d="6">Compact</button><button data-d="4">Medium</button><button data-d="2">Large</button>
+        <span class="ctrl-group density-ctrl">
+          <span class="c-label">Size</span>
+          <span class="seg" id="denSeg">
+            <button data-d="6">Compact</button><button data-d="4">Medium</button><button data-d="2">Large</button>
+          </span>
         </span>
       </div>
       <div class="c-row">
@@ -851,7 +867,7 @@
       <button data-v="room">In-Room</button><button data-v="chair">Studio Chair</button><button data-v="swatch">Swatch</button>
     </span>
     <button id="lbSliderBtn" class="cta-green">Preview in Office Slider</button>
-    <button id="lbFav">&#9825; Shortlist (L)</button>
+    <button id="lbFav">&#9825; Favorite (L)</button>
     <button id="lbClose">Close (Esc)</button>
   </div>
   <div id="lbBody">
@@ -1360,10 +1376,25 @@ function renderPicker() {
   const fList = ["All", ...FAMILIES.map(f => f[0])];
   fList.forEach(f => {
     const b = document.createElement("button");
-    b.textContent = f === "All" ? `All (${MANIFEST.length})` : f.split(" / ")[0].split(" & ")[0];
-    b.title = f;
-    if (pickerFamily === f) b.className = "on";
-    b.onclick = () => { pickerFamily = f; renderPicker(); };
+    const isActive = pickerFamily === f;
+    const isClearable = isActive && f !== "All";
+    const lbl = f === "All" ? `All (${MANIFEST.length})` : f.split(" / ")[0].split(" & ")[0];
+    b.textContent = lbl;
+    if (isClearable) {
+      const x = document.createElement("span");
+      x.className = "x-chip";
+      x.setAttribute("aria-hidden", "true");
+      x.innerHTML = "&times;";
+      b.appendChild(x);
+      b.title = `Clear ${f} filter`;
+    } else {
+      b.title = f;
+    }
+    if (isActive) b.className = "on";
+    b.onclick = () => {
+      pickerFamily = isClearable ? "All" : f;
+      renderPicker();
+    };
     pf.appendChild(b);
   });
 
@@ -1464,8 +1495,23 @@ function renderCatalog() {
   const wins = visitorWinnersSet();
   $("grid").style.setProperty("--cols", cui.density);
   const iso = $("isoBtn");
-  iso.textContent = cui.iso ? `Shortlist (${favs.size}) \u2014 Show All` : `Shortlist (${favs.size})`;
-  iso.className = cui.iso ? "on" : "";
+  iso.innerHTML = "";
+  if (cui.iso) {
+    iso.appendChild(document.createTextNode(`Favorites Only (${favs.size})`));
+    const x = document.createElement("span");
+    x.className = "x-chip";
+    x.setAttribute("aria-hidden", "true");
+    x.innerHTML = "&times;";
+    iso.appendChild(x);
+    iso.className = "on";
+    iso.title = "Click to clear Favorites filter";
+    iso.setAttribute("aria-pressed", "true");
+  } else {
+    iso.textContent = `Favorites (${favs.size})`;
+    iso.className = "";
+    iso.title = "Filter to favorited finishes only";
+    iso.setAttribute("aria-pressed", "false");
+  }
 
   const fNames = ["All"];
   if (wins.size) fNames.push("Winners");
@@ -1476,10 +1522,24 @@ function renderCatalog() {
   const fw = $("fams"); fw.innerHTML = "";
   fNames.forEach(f => {
     const n = f === "All" ? MANIFEST.length : f === "Winners" ? wins.size : MANIFEST.filter(m => m.family === f).length;
+    const isActive = cui.family === f;
+    const isClearable = isActive && f !== "All";
     const b = document.createElement("button");
     b.textContent = f === "Winners" ? `Your Winners (${n})` : `${f} (${n})`;
-    if (cui.family === f) b.className = "on";
-    b.onclick = () => { cui.family = f; saveCUI(); renderCatalog(); };
+    if (isClearable) {
+      const x = document.createElement("span");
+      x.className = "x-chip";
+      x.setAttribute("aria-hidden", "true");
+      x.innerHTML = "&times;";
+      b.appendChild(x);
+      b.title = `Click to clear ${f === "Winners" ? "Your Winners" : f} filter`;
+      b.setAttribute("aria-pressed", "true");
+    } else {
+      b.title = f === "All" ? "Show all families" : `Filter to ${f === "Winners" ? "Your Winners" : f}`;
+      b.setAttribute("aria-pressed", isActive ? "true" : "false");
+    }
+    if (isActive) b.className = "on";
+    b.onclick = () => { cui.family = isClearable ? "All" : f; saveCUI(); renderCatalog(); };
     fw.appendChild(b);
   });
   document.querySelectorAll("#viewSeg button").forEach(b => b.classList.toggle("on", b.dataset.v === cui.view));
@@ -1487,7 +1547,49 @@ function renderCatalog() {
 
   const g = $("grid"); g.innerHTML = "";
   if (!cVisible.length) {
-    g.innerHTML = `<div class="empty">${cui.iso ? "No finishes shortlisted yet. Click any card to save it." : "No finishes match your search."}</div>`;
+    const wrap = document.createElement("div");
+    wrap.className = "empty";
+    const msg = document.createElement("p");
+    const q = cui.search.trim();
+    if (cui.iso && favs.size === 0 && q) {
+      msg.textContent = `No matches in Favorites (0 saved) for "${q}".`;
+    } else if (cui.iso && favs.size === 0) {
+      msg.textContent = "Favorites filter is on, but no finishes are favorited yet.";
+    } else if (cui.iso && q) {
+      msg.textContent = `No favorited finishes match "${q}"${cui.family !== "All" ? ` in ${cui.family}` : ""}.`;
+    } else if (cui.iso && cui.family !== "All") {
+      msg.textContent = `No favorited finishes in ${cui.family}.`;
+    } else if (cui.family !== "All" && q) {
+      msg.textContent = `No finishes match "${q}" in ${cui.family}.`;
+    } else {
+      msg.textContent = q ? `No finishes match "${q}".` : "No finishes match your active filters.";
+    }
+    wrap.appendChild(msg);
+    const actions = document.createElement("div");
+    actions.className = "cta-row";
+    if (cui.iso) {
+      const offBtn = document.createElement("button");
+      offBtn.className = "cta-blue";
+      offBtn.textContent = "Turn Off Favorites Filter";
+      offBtn.onclick = () => { cui.iso = false; saveCUI(); renderCatalog(); };
+      actions.appendChild(offBtn);
+    }
+    if (cui.family !== "All" || q) {
+      const resetBtn = document.createElement("button");
+      resetBtn.className = cui.iso ? "" : "cta-blue";
+      resetBtn.textContent = "Show All 54 Finishes";
+      resetBtn.onclick = () => {
+        cui.iso = false;
+        cui.family = "All";
+        cui.search = "";
+        $("search").value = "";
+        saveCUI();
+        renderCatalog();
+      };
+      actions.appendChild(resetBtn);
+    }
+    if (actions.children.length) wrap.appendChild(actions);
+    g.appendChild(wrap);
     return;
   }
   const boxCls = cui.view === "chair" ? "imgbox chair-mode" : cui.view === "swatch" ? "imgbox swatch-mode" : "imgbox";
@@ -1503,7 +1605,7 @@ function renderCatalog() {
     c.className = "card" + (favs.has(m.code) ? " fav" : "");
     c.innerHTML = `
       <div class="${boxCls}"><img loading="lazy" alt="${m.name}" src="${asset(m, cui.view)}"></div>
-      <button class="fav-btn" title="Toggle shortlist">${favs.has(m.code) ? "\u2713" : "\u2661"}</button>
+      <button class="fav-btn" title="Toggle favorite">${favs.has(m.code) ? "\u2713" : "\u2661"}</button>
       ${badge}
       <button class="expand" title="Enlarge">&#x26F6;</button>
       <div class="meta"><span class="meta-left"><span class="dot" style="background:${m.hex}"></span><b>${m.name}</b></span><span class="code">${m.code}</span></div>`;
@@ -1520,11 +1622,11 @@ $("search").value = cui.search;
 $("search").oninput = e => { cui.search = e.target.value; saveCUI(); renderCatalog(); };
 document.querySelectorAll("#viewSeg button").forEach(b => b.onclick = () => { cui.view = b.dataset.v; saveCUI(); renderCatalog(); });
 document.querySelectorAll("#denSeg button").forEach(b => b.onclick = () => { cui.density = b.dataset.d; saveCUI(); renderCatalog(); });
-$("clearBtn").onclick = () => { if (!favs.size || confirm("Clear all shortlisted finishes?")) { favs.clear(); saveFavs(); renderCatalog(); } };
+$("clearBtn").onclick = () => { if (!favs.size || confirm("Clear all favorited finishes?")) { favs.clear(); saveFavs(); renderCatalog(); } };
 $("copyBtn").onclick = async () => {
   const list = MANIFEST.filter(m => favs.has(m.code));
-  const md = `## BodyBilt Brisa Shortlist (${list.length})\n` + list.map(m => `- ${m.name} (${m.code}) \u2014 ${m.family}`).join("\n");
-  try { await navigator.clipboard.writeText(md); toast(`Copied ${list.length} finish${list.length === 1 ? "" : "es"}`); }
+  const md = `## BodyBilt Brisa Favorites (${list.length})\n` + list.map(m => `- ${m.name} (${m.code}) \u2014 ${m.family}`).join("\n");
+  try { await navigator.clipboard.writeText(md); toast(`Copied ${list.length} favorite${list.length === 1 ? "" : "s"}`); }
   catch (e) { prompt("Copy this:", md); }
 };
 
@@ -1557,7 +1659,7 @@ function renderLB() {
   $("lbImg").alt = m.name;
   $("lbSwInset").style.display = lbView === "swatch" ? "none" : "";
   $("lbSwImg").src = asset(m, "swatch");
-  $("lbFav").textContent = favs.has(m.code) ? "\u2665 Shortlisted (L)" : "\u2661 Shortlist (L)";
+  $("lbFav").textContent = favs.has(m.code) ? "\u2665 Favorited (L)" : "\u2661 Favorite (L)";
   $("lbFav").className = favs.has(m.code) ? "on" : "";
   document.querySelectorAll("#lbSeg button").forEach(b => b.classList.toggle("on", b.dataset.v === lbView));
 }
