@@ -1,0 +1,6 @@
+source-refs/
+raw-outputs/
+logs/
+__pycache__/
+*.tmp.*
+*.qa*.png
