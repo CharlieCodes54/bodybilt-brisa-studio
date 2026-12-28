@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>BodyBilt &times; ErgoGenesis &mdash; Ergonomic Office &amp; Brisa Color Explorer</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2317192a'/%3E%3Ctext x='50%25' y='54%25' text-anchor='middle' dominant-baseline='middle' font-family='Arial,sans-serif' font-weight='700' font-size='28' fill='%23449db8'%3EBB%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&family=Rubik:wght@600;700&display=swap" rel="stylesheet">
@@ -580,6 +581,17 @@
     .hero-grid { grid-template-columns: 1fr; }
     .solutions-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .concept-band { grid-template-columns: 1fr; }
+  }
+  @media (min-width: 761px) and (max-height: 780px) {
+    .t-header { padding: 8px 24px; }
+    #note { padding: 6px 16px 2px; min-height: 22px; font-size: 12.5px; }
+    #stage { gap: 14px; padding: 4px 24px 4px; }
+    .side { max-width: 500px; }
+    .side .imgwrap { max-height: calc(100vh - 335px); }
+    .cap { padding: 7px 10px; }
+    .cap b { font-size: 15px; }
+    #controls { padding: 8px 16px 2px; }
+    #hint { font-size: 11.5px; padding: 2px 16px 6px; }
   }
   @media (max-width: 760px) {
     .header-inner { padding: 10px 14px; gap: 10px; }
