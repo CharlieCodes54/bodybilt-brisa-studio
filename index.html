@@ -241,10 +241,11 @@
     position: absolute; bottom: 12px; padding: 6px 11px; border-radius: 8px;
     background: rgba(23, 25, 42, 0.84); backdrop-filter: blur(6px);
     color: #ffffff; font-size: 12px; font-weight: 500;
-    pointer-events: none; max-width: 46%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    pointer-events: none; max-width: 48%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .compare-label.left { left: 12px; }
   .compare-label.right { right: 12px; display: flex; align-items: center; gap: 7px; }
+  .compare-label.right #cmpAfterLbl { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .viewer-caption {
     font-size: 12px; color: var(--subtle);
     display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
@@ -265,16 +266,16 @@
   .active-finish-head h2 { margin: 4px 0 2px; font-size: 24px; line-height: 1.15; color: var(--navy); }
   .active-finish-head .spec-line { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .finish-media {
-    display: grid; grid-template-columns: 92px 1fr; gap: 14px; align-items: center; margin-bottom: 10px;
+    display: grid; grid-template-columns: 108px 1fr; gap: 14px; align-items: center; margin-bottom: 10px;
   }
   .finish-swatch {
-    width: 92px; height: 92px; border-radius: 10px; overflow: hidden;
+    width: 108px; height: 108px; border-radius: 10px; overflow: hidden;
     border: 1px solid var(--line-strong); background: var(--surface);
   }
   .finish-swatch img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .finish-chair {
-    height: 122px; border-radius: 10px; overflow: hidden; background: #ffffff;
-    border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; padding: 6px;
+    height: 152px; border-radius: 10px; overflow: hidden; background: #ffffff;
+    border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; padding: 2px;
   }
   .finish-chair img { height: 100%; width: auto; max-width: 100%; object-fit: contain; display: block; }
   .swatch-note {
@@ -497,11 +498,13 @@
   .side:hover { border-color: var(--blue); box-shadow: var(--shadow-md); }
   .side.solo { max-width: 580px; flex: none; width: min(580px, 94vw); cursor: default; border-color: #d9a026; }
   .side .imgwrap {
-    flex: 1; min-height: 260px; max-height: calc(100vh - 320px);
+    width: 100%; aspect-ratio: 4 / 3; max-height: calc(100vh - 290px);
     background: var(--surface); display: flex; align-items: center; justify-content: center; position: relative;
+    overflow: hidden;
   }
   .side .imgwrap.chair-mode { background: #ffffff; }
-  .side img.main-img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .side img.main-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .side .imgwrap.chair-mode img.main-img { object-fit: contain; }
   .side .sw-pip {
     position: absolute; top: 10px; right: 10px; width: 48px; height: 48px; border-radius: 9px;
     overflow: hidden; border: 2px solid #ffffff; box-shadow: 0 3px 12px rgba(23,25,42,0.3);
@@ -584,11 +587,20 @@
     nav.tabs { width: 100%; }
     nav.tabs button { flex: 1; padding: 7px 6px; font-size: 12px; }
     .container { padding: 18px 14px 40px; }
+    .compare-label { bottom: 8px; padding: 4px 8px; font-size: 10.5px; max-width: 52%; }
+    .compare-label.left { left: 8px; max-width: 40%; }
+    .compare-label.right { right: 8px; gap: 5px; }
+    .compare-label.right .dot { width: 9px; height: 9px; }
     .catalog-bar { position: static; padding: 10px 14px; }
+    .density-ctrl { display: none !important; }
     #grid { padding: 14px; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    .card .meta { flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 10px; }
+    .card .meta-left { width: 100%; }
+    .card .meta b { font-size: 12.5px; }
+    .card .meta span.code { padding-left: 19px; font-size: 11px; }
     #stage { flex-direction: column; padding: 8px 14px; }
     .side { max-width: none; }
-    .side .imgwrap { min-height: 200px; max-height: 36vh; }
+    .side .imgwrap { aspect-ratio: 4 / 3; max-height: 36vh; }
     .solutions-grid { grid-template-columns: 1fr; }
     .result-winners { grid-template-columns: 1fr; }
     input[type=search] { width: 100%; }
@@ -765,8 +777,8 @@
         <span class="seg" id="viewSeg">
           <button data-v="room">In-Room</button><button data-v="chair">Studio Chair</button><button data-v="swatch">Swatch</button>
         </span>
-        <span class="c-label" style="margin-left:6px">Size</span>
-        <span class="seg" id="denSeg">
+        <span class="c-label density-ctrl" style="margin-left:6px">Size</span>
+        <span class="seg density-ctrl" id="denSeg">
           <button data-d="6">Compact</button><button data-d="4">Medium</button><button data-d="2">Large</button>
         </span>
       </div>
@@ -1730,7 +1742,7 @@ function renderResultsT() {
   const big = (c, cls, tag, extra) => `<div class="big ${cls}"><div class="tag">${tag}</div><img src="${asset(byCode[c], "room")}" alt="">${capHtml(c, extra)}</div>`;
   const wl = c => { const w = winsOf(c); return `${w} head-to-head win${w === 1 ? "" : "s"}`; };
   const cons = contendersOf(S);
-  const fams = S.champions.map(c => `<div class="mini"><img src="${asset(byCode[c.code], "room")}" alt="">${capHtml(c.code, `${c.family} \u2022 ${wl(c.code)}${stat(S, c.code).soloKept ? " \u2022 kept via solo check" : ""}`)}</div>`).join("");
+  const fams = S.champions.map(c => `<div class="mini"><img src="${asset(byCode[c.code], "room")}" alt="">${capHtml(c.code, `${wl(c.code)}${stat(S, c.code).soloKept ? " \u2022 kept via solo check" : ""}`)}</div>`).join("");
   const tag = e => e.reason === "kill_both" ? ' <span class="kb">[Kill Both]</span>' : e.reason === "solo_eliminated" ? ' <span class="se">[Solo Eliminated]</span>' : (e.by ? ` <span style="color:var(--muted)">beaten by ${byCode[e.by].name}</span>` : "");
   const elim = S.eliminated.slice().reverse().map(e => `<li>${nm(e.code)} \u2014 <span style="color:var(--muted)">${e.where}</span>${tag(e)}</li>`).join("");
   const ruBtn = (!S.ruDone && cons.length >= 2) ? `<button id="ruBtn" class="cta-blue">Find True Runner-Up (${cons.length} contenders)</button>` : "";
